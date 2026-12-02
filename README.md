@@ -3,7 +3,7 @@
 A kernel-mode `.sprx` module for CFW PS3 consoles that bypasses the `0x80010505` (Access Denied) error during `sys_storage_open` for movie/non-game discs by invalidating the kernel's instruction cache via `icbi`.
 
 ## The Problem
-On PS3 Custom Firmware (CFW), attempts to read movie discs (Blu-ray/DVD-Video) via standard `lv2syscall` storage calls often return `0x80010505`. This is because the kernel performs an identity/authority check that rejects user-space processes for protected media types.
+On PS3 Custom Firmware (CFW), attempts to read discs via standard `lv2syscall` storage calls often return `0x80010505`. This is because the kernel performs an identity/authority check that rejects user-space processes for non game discs. This patch fixes the bug and is useful if you want to be able to access your own non game disc data at a low level.
 
 Even when attempting to spoof identity via memory patching in user-space, the error persists. This is because the check is executed within the kernel, and the kernel's instruction cache (I-cache) continues to execute the cached "reject" path, ignoring the modified memory.
 
