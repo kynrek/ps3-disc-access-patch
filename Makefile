@@ -8,8 +8,10 @@ ifeq ($(OSAL_POSIX), 1)
     TARGET = ps3_ripper_host
 else
     # PS3 build
+    PSL1GHT ?= $(PS3DEV)/psl1ght
+    export PSL1GHT
     CC = ppu-gcc
-    CFLAGS = -Iinclude -I$(PS3DEV)/include -I$(PS3DEV)/lib/ppu/include
+    CFLAGS = -Iinclude -I$(PS3DEV)/ppu/include
     TARGET = ps3_ripper.self
 endif
 

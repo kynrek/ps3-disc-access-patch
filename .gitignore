@@ -1,0 +1,4 @@
+*.o
+*.self
+*.sprx
+ps3_ripper_host
