@@ -1,26 +1,28 @@
+# Makefile for PS3 Disc Access Kernel Patch & Host Ripper POC
+# Note: Requires PSL1GHT / PS3 Toolchain for PPU target (default),
+# or standard GCC for host build (make OSAL_POSIX=1).
 
-# Makefile for ps3-disc-access-patch
-
-PS3DEV  ?= /home/kynrek/ps3dev
+PS3DEV ?= /usr/local/ps3dev
 PSL1GHT ?= $(PS3DEV)/psl1ght
-export PSL1GHT
-export PATH := $(PS3DEV)/bin:$(PS3DEV)/ppu/bin:$(PS3DEV)/spu/bin:$(PATH)
+
+export PATH := $(PATH):$(PS3DEV)/bin:$(PS3DEV)/ppu/bin:$(PSL1GHT)/bin
+
+ALL_SRCS := $(wildcard src/*.c)
+PS3_ONLY_SRCS := src/privilege_escalation.c
 
 ifeq ($(OSAL_POSIX), 1)
 	CC = gcc
 	CFLAGS = -Wall -Wextra -DOSAL_POSIX -Iinclude
 	TARGET = ps3_ripper_host
-	SRCS = src/kernel_patch.c
+	SRCS = $(filter-out $(PS3_ONLY_SRCS), $(ALL_SRCS))
 else
 	CC = ppu-gcc
 	CFLAGS = -Wall -Wextra -Iinclude -I$(PS3DEV)/ppu/include
 	TARGET = kernel_patch.elf
-	SRCS = src/kernel_patch.c src/privilege_escalation.c
+	SRCS = $(ALL_SRCS)
 endif
 
 OBJS = $(SRCS:.c=.o)
-
-.PHONY: all self run clean
 
 all: $(TARGET)
 
@@ -30,19 +32,13 @@ $(TARGET): $(OBJS)
 %.o: %.c
 	$(CC) $(CFLAGS) -c $< -o $@
 
-# Signed SELF for PS3LOAD (same sprxlinker + make_self path as PSL1GHT ppu_rules).
-self: kernel_patch.self
-
-kernel_patch.self: kernel_patch.elf
-	mkdir -p build
-	ppu-strip $< -o build/kernel_patch.elf
-	sprxlinker build/kernel_patch.elf
-	make_self build/kernel_patch.elf $@
-	fself build/kernel_patch.elf kernel_patch.fake.self
-
-run: kernel_patch.self
-	bash scripts/run_on_ps3.sh $(CURDIR)/kernel_patch.self
-
 clean:
-	rm -f $(OBJS) kernel_patch.elf kernel_patch.self kernel_patch.fake.self ps3_ripper.self ps3_ripper_host
+	rm -f src/*.o kernel_patch.elf kernel_patch.self kernel_patch.fake.self ps3_ripper.self ps3_ripper_host
 	rm -f build/kernel_patch.elf
+
+# Optional: Convert ELF to SELF (Signed ELF) for retail/CFW execution
+self: $(TARGET)
+	sprxlinker $(TARGET)
+	make_self $(TARGET) kernel_patch.self
+
+.PHONY: all clean self
