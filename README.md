@@ -95,8 +95,7 @@ make self     # kernel_patch.self + kernel_patch.fake.self for PS3LOAD
 Host-only compile (no Cell toolchain, just a sanity check that the C builds):
 
 ```bash
-make clean
-make OSAL_POSIX=1    # produces ps3_ripper_host
+make OSAL_POSIX=1    # produces build/host/libps3ripper_host.a
 ```
 
 `make` currently produces a user-mode PPU ELF, not a boot-time `.sprx`. The signed `.self` is what PS3LOAD accepts.
@@ -213,3 +212,26 @@ Then launch the ripping app. `sys_storage_open` should return `0` if the plugin 
 
 ## License
 MIT
+
+## HOW TO BUILD
+
+Prerequisites: the ps3dev toolchain from "Toolchain setup" above, with `ppu-gcc` on `PATH`.
+
+**PS3 build (default target):**
+
+```bash
+cd ps3-disc-access-patch
+make PS3DEV=$HOME/ps3dev
+```
+
+This produces `kernel_patch.elf` (PPU). Pass `PS3DEV=` to match your toolchain location; the Makefile's default is `/usr/local/ps3dev`. The link pulls in the PSL1GHT libraries (`-lsysmodule -lrsx -lgcm_sys -lsysutil -lsysfs -lio -lnet -llv2 -lc`).
+
+**Host build (unit tests, no PS3 toolchain needed):**
+
+```bash
+make OSAL_POSIX=1
+```
+
+This produces `build/host/libps3ripper_host.a`, a static library of the portable modules. The PS3 app shell (`main.c`, `screen.c`, `disc_scanner.c`) and `privilege_escalation.c` are excluded, so there is no host executable.
+
+**Clean rebuild:** `rm -rf build` clears the per-target object directories (`build/ps3/`, `build/host/`). Avoid `make clean` unless you want to regenerate the tracked `kernel_patch.elf` and `.self` files too.
