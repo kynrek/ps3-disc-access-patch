@@ -7,16 +7,17 @@ export PSL1GHT
 export PATH := $(PS3DEV)/bin:$(PS3DEV)/ppu/bin:$(PS3DEV)/spu/bin:$(PATH)
 
 ifeq ($(OSAL_POSIX), 1)
-    CC = gcc
-    CFLAGS = -DOSAL_POSIX -Iinclude
-    TARGET = ps3_ripper_host
+	CC = gcc
+	CFLAGS = -Wall -Wextra -DOSAL_POSIX -Iinclude
+	TARGET = ps3_ripper_host
+	SRCS = src/kernel_patch.c
 else
-    CC = ppu-gcc
-    CFLAGS = -Iinclude -I$(PS3DEV)/ppu/include
-    TARGET = kernel_patch.elf
+	CC = ppu-gcc
+	CFLAGS = -Wall -Wextra -Iinclude -I$(PS3DEV)/ppu/include
+	TARGET = kernel_patch.elf
+	SRCS = src/kernel_patch.c src/privilege_escalation.c
 endif
 
-SRCS = src/kernel_patch.c
 OBJS = $(SRCS:.c=.o)
 
 .PHONY: all self run clean
