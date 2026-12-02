@@ -1,4 +1,7 @@
 *.o
+*.elf
 *.self
+*.fake.self
 *.sprx
 ps3_ripper_host
+build/

@@ -1,22 +1,25 @@
 
 # Makefile for ps3-disc-access-patch
 
+PS3DEV  ?= /home/kynrek/ps3dev
+PSL1GHT ?= $(PS3DEV)/psl1ght
+export PSL1GHT
+export PATH := $(PS3DEV)/bin:$(PS3DEV)/ppu/bin:$(PS3DEV)/spu/bin:$(PATH)
+
 ifeq ($(OSAL_POSIX), 1)
-    # Host build for testing
     CC = gcc
     CFLAGS = -DOSAL_POSIX -Iinclude
     TARGET = ps3_ripper_host
 else
-    # PS3 build
-    PSL1GHT ?= $(PS3DEV)/psl1ght
-    export PSL1GHT
     CC = ppu-gcc
     CFLAGS = -Iinclude -I$(PS3DEV)/ppu/include
-    TARGET = ps3_ripper.self
+    TARGET = kernel_patch.elf
 endif
 
 SRCS = src/kernel_patch.c
 OBJS = $(SRCS:.c=.o)
+
+.PHONY: all self run clean
 
 all: $(TARGET)
 
@@ -26,5 +29,19 @@ $(TARGET): $(OBJS)
 %.o: %.c
 	$(CC) $(CFLAGS) -c $< -o $@
 
+# Signed SELF for PS3LOAD (same sprxlinker + make_self path as PSL1GHT ppu_rules).
+self: kernel_patch.self
+
+kernel_patch.self: kernel_patch.elf
+	mkdir -p build
+	ppu-strip $< -o build/kernel_patch.elf
+	sprxlinker build/kernel_patch.elf
+	make_self build/kernel_patch.elf $@
+	fself build/kernel_patch.elf kernel_patch.fake.self
+
+run: kernel_patch.self
+	bash scripts/run_on_ps3.sh $(CURDIR)/kernel_patch.self
+
 clean:
-	rm -f $(OBJS) $(TARGET)
+	rm -f $(OBJS) kernel_patch.elf kernel_patch.self kernel_patch.fake.self ps3_ripper.self ps3_ripper_host
+	rm -f build/kernel_patch.elf
