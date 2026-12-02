@@ -12,26 +12,37 @@
 #define O_DIRECT 0x4000
 #endif
 
-/* We need a declaration for lv2syscall since it's a macro/function 
- * defined in the ps3dev headers but not in lv2_storage.h. 
- * In a real PS3 environment, <ppu-lv2.h> should provide it. */
-extern int lv2syscall(int number, ...);
+#include <ppu-lv2.h>
+
+/* PSL1GHT provides lv2syscallN() as statement macros that leave the result
+ * in p1; wrap them in inline functions the way the SDK's own sys headers do. */
+LV2_SYSCALL probe_lv2_open(int drive_id, int flags)
+{
+    lv2syscall2(600, (u64)drive_id, (u64)flags);
+    return_to_user_prog(s32);
+}
+
+LV2_SYSCALL probe_lv2_close(int fd)
+{
+    lv2syscall1(601, (u64)fd);
+    return_to_user_prog(s32);
+}
 
 void probe_syscall_flags(int drive_id, probe_results_t *results) {
     log_info("Starting syscall flag probe on drive %d", drive_id);
     results->successful_flags_count = 0;
-    
+
     // Common flags to test
     int test_flags[] = { O_RDONLY, O_RDWR, O_NONBLOCK, O_DIRECT, 0x00000001, 0x00000002, 0x00000004 };
     int num_tests = sizeof(test_flags) / sizeof(test_flags[0]);
 
     for (int i = 0; i < num_tests; i++) {
-        // lv2syscall is a PS3-specific primitive.
-        int fd = lv2syscall(600, drive_id, test_flags[i]);
+        // lv2 syscall 600 (open) is a PS3-specific primitive.
+        int fd = probe_lv2_open(drive_id, test_flags[i]);
         if (fd >= 0) {
             log_info("Flag [0x%08X] SUCCESS (fd: %d)", test_flags[i], fd);
             results->successful_flags_count++;
-            lv2syscall(601, fd); // close
+            probe_lv2_close(fd); // syscall 601 (close)
         } else {
             log_error("Flag [0x%08X] FAILED with rc: 0x%08X", test_flags[i], (uint32_t)fd);
             results->last_error = (uint32_t)fd;

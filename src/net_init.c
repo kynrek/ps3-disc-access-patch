@@ -1,4 +1,11 @@
 #include "net_init.h"
+
+#ifdef OSAL_POSIX
+/* Host build: BSD sockets need no NET module or netInitialize(). */
+int net_init_once(void) { return 0; }
+void net_shutdown(void) { }
+#else
+
 #include <net/net.h>
 #include <sysmodule/sysmodule.h>
 
@@ -22,3 +29,5 @@ void net_shutdown(void) {
     sysModuleUnload(SYSMODULE_NET);
     g_net_state = 0;
 }
+
+#endif /* OSAL_POSIX */

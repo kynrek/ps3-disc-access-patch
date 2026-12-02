@@ -8,33 +8,51 @@ PSL1GHT ?= $(PS3DEV)/psl1ght
 export PATH := $(PATH):$(PS3DEV)/bin:$(PS3DEV)/ppu/bin:$(PSL1GHT)/bin
 
 ALL_SRCS := $(wildcard src/*.c)
-PS3_ONLY_SRCS := src/privilege_escalation.c
+# PS3 app shell and platform modules: not part of the host build.
+PS3_ONLY_SRCS := src/privilege_escalation.c src/main.c src/screen.c src/disc_scanner.c
 
 ifeq ($(OSAL_POSIX), 1)
 	CC = gcc
 	CFLAGS = -Wall -Wextra -DOSAL_POSIX -Iinclude
-	TARGET = ps3_ripper_host
+	# No main() in the host build (the app entry point is PS3-only), so the
+	# portable modules are archived for unit tests to link against.
+	TARGET = build/host/libps3ripper_host.a
 	SRCS = $(filter-out $(PS3_ONLY_SRCS), $(ALL_SRCS))
 else
 	CC = ppu-gcc
 	CFLAGS = -Wall -Wextra -Iinclude -I$(PS3DEV)/ppu/include
+	# PSL1GHT libraries: rsx/gcm (screen), sysutil (disc/video), sysfs (free space), net (streamer),
+	# sysmodule, io (pad/disc), lv2 (sysfs/thread/process), then libc.
+	LIBS = -lsysmodule -lrsx -lgcm_sys -lsysutil -lsysfs -lio -lnet -llv2 -lc
 	TARGET = kernel_patch.elf
 	SRCS = $(ALL_SRCS)
 endif
 
-OBJS = $(SRCS:.c=.o)
+# Object files live in a per-mode directory so host (x86) and PS3 (PPU)
+# objects never mix; a stale PPU .o would otherwise break the host link.
+MODE_DIR = $(if $(OSAL_POSIX),host,ps3)
+OBJDIR = build/$(MODE_DIR)
+OBJS = $(patsubst src/%.c,$(OBJDIR)/%.o,$(SRCS))
 
 all: $(TARGET)
 
+ifeq ($(OSAL_POSIX), 1)
 $(TARGET): $(OBJS)
-	$(CC) $(CFLAGS) -o $@ $^
+	ar rcs $@ $^
+else
+$(TARGET): $(OBJS)
+	$(CC) $(CFLAGS) -o $@ $^ $(LIBS)
+endif
 
-%.o: %.c
+$(OBJDIR)/%.o: src/%.c | $(OBJDIR)
 	$(CC) $(CFLAGS) -c $< -o $@
 
+$(OBJDIR):
+	mkdir -p $@
+
 clean:
+	rm -rf build
 	rm -f src/*.o kernel_patch.elf kernel_patch.self kernel_patch.fake.self ps3_ripper.self ps3_ripper_host
-	rm -f build/kernel_patch.elf
 
 # Optional: Convert ELF to SELF (Signed ELF) for retail/CFW execution
 self: $(TARGET)
