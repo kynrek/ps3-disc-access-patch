@@ -49,8 +49,10 @@ void kernel_patch_apply(uintptr_t target_addr) {
 #endif
 }
 
+#ifdef KERNEL_PATCH_STANDALONE
 int main(void) {
     kernel_patch_init();
     kernel_patch_apply(0);
     return 0;
 }
+#endif
