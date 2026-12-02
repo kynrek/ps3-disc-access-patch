@@ -1,6 +1,8 @@
 # PS3 Disc Access Patch
 
-A kernel-mode `.sprx` module for CFW PS3 consoles that bypasses the `0x80010505` (Access Denied) error during `sys_storage_open` for movie/non-game discs by invalidating the kernel's instruction cache via `icbi`.
+A proof-of-concept kernel-mode disc-access patch for CFW PS3 consoles, aimed at the `0x80010505` (Access Denied) error returned by `sys_storage_open` for movie/non-game discs, by invalidating the kernel's instruction cache via `icbi`.
+
+**Current state:** `make` builds a user-mode PPU program that signs to `kernel_patch.self` (for PS3LOAD / RPCS3 testing). The boot-time kernel `.sprx` plugin described below is the intended end goal and is **not built yet** — `src/kernel_patch.c` is a POC skeleton, not a working kernel module, and no build step produces a `.sprx`.
 
 ## The Problem
 On PS3 Custom Firmware (CFW), attempts to read discs via standard `lv2syscall` storage calls often return `0x80010505`. This is because the kernel performs an identity/authority check that rejects user-space processes for non game discs. This patch fixes the bug and is useful if you want to be able to access your own non game disc data at a low level.
@@ -8,7 +10,7 @@ On PS3 Custom Firmware (CFW), attempts to read discs via standard `lv2syscall` s
 Even when attempting to spoof identity via memory patching in user-space, the error persists. This is because the check is executed within the kernel, and the kernel's instruction cache (I-cache) continues to execute the cached "reject" path, ignoring the modified memory.
 
 ## The Solution
-This module implements a kernel-mode patch. When loaded as a `.sprx` plugin, it performs the following:
+The intended kernel-mode patch, once built and loaded as a `.sprx` plugin, performs the following:
 1.  **Scans** the kernel memory for the `sys_storage_open` return site that issues the `0x80010505` error.
 2.  **Patches** the instruction at that location to a `nop` (No Operation).
 3.  **Invalidates the Instruction Cache** using the `icbi` (Instruction Cache Block Invalidate) instruction, ensuring the CPU immediately uses the new, patched path.
