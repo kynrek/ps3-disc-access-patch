@@ -79,8 +79,8 @@ LV2_SYSCALL lv2_storage_get_device_info(u64 device_id, void *buf)
 
 /* 604 with STORAGE_COMMAND_GET_DEVICE_TYPE (0x11) only: a read-only query.
  * Same call Cobra/Mamba's get_disc_type() makes (indata 0x01010000, 4-byte
- * answer). Known answers (Mamba lv2/include/lv2/storage.h): 0x40 BD-ROM
- * (movie), 0xFF71 PS3 game BD, 0x10 DVD, 0x08 CD. */
+ * answer). Known answers (Mamba lv2/include/lv2/storage.h): 0x40 BD-ROM,
+ * 0xFF71 PS3 game BD, 0x10 DVD, 0x08 CD. */
 #define LV2_STORAGE_CMD_GET_DEVICE_TYPE 0x11
 LV2_SYSCALL lv2_storage_get_device_type(u32 handle, u32 *type)
 {

@@ -50,6 +50,24 @@ $(OBJDIR)/%.o: src/%.c | $(OBJDIR)
 $(OBJDIR):
 	mkdir -p $@
 
+# ---------------------------------------------------------------- host tests
+# Unit and end-to-end tests on Linux (gcc, -DOSAL_POSIX). No PS3 toolchain needed.
+HOSTCC     ?= gcc
+HOSTCFLAGS  = -O2 -Wall -Wextra -DOSAL_POSIX -Iinclude
+HOST_SRCS   = src/pipeline.c src/local_store.c src/logger.c
+E2E_SRCS    = $(HOST_SRCS) src/ripper.c src/disc_reader.c src/decryptor.c src/probe.c src/sha256.c \
+              src/privilege_escalation.c \
+              tests/stub_streamer.c
+
+test:
+	mkdir -p build
+	$(HOSTCC) $(HOSTCFLAGS) $(HOST_SRCS) tests/pipeline_host_test.c -lpthread -o build/pipeline_host_test
+	$(HOSTCC) $(HOSTCFLAGS) src/logger.c tests/logger_host_test.c -lpthread -o build/logger_host_test
+	$(HOSTCC) $(HOSTCFLAGS) $(E2E_SRCS) tests/rip_e2e_host_test.c -lpthread -o build/rip_e2e_host_test
+	./build/pipeline_host_test
+	./build/logger_host_test
+	./build/rip_e2e_host_test
+
 clean:
 	rm -rf build
 	rm -f src/*.o kernel_patch.elf kernel_patch.self kernel_patch.fake.self ps3_ripper.self ps3_ripper_host
@@ -59,4 +77,4 @@ self: $(TARGET)
 	sprxlinker $(TARGET)
 	make_self $(TARGET) kernel_patch.self
 
-.PHONY: all clean self
+.PHONY: all clean self test

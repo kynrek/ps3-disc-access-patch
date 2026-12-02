@@ -354,7 +354,7 @@ static int bd_open(disc_reader_t *d) {
          * Both are read-only. */
         try_602(d, 16, "after ATAPI setup");
         /* Hardware runs 9-13: every read is refused before reaching the drive
-         * on a BD movie disc (type 0x40). As an experiment we re-run the disc
+         * on a BD disc of type 0x40. As an experiment we re-run the disc
          * authentication the XMB performs on insert (864, func 0x5004, param
          * 0x29; see lv2_storage.h) and retry. On run 13 the console REFUSED
          * this with rc 0x80010505 (allowed only for a system process), so this

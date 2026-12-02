@@ -1,6 +1,6 @@
 # PS3 Disc Access Patch
 
-A proof-of-concept kernel-mode disc-access patch for CFW PS3 consoles, aimed at the `0x80010505` (Access Denied) error returned by `sys_storage_open` for movie/non-game discs, by invalidating the kernel's instruction cache via `icbi`.
+A proof-of-concept kernel-mode disc-access patch for CFW PS3 consoles, aimed at the `0x80010505` (Access Denied) error returned by `sys_storage_open` for non-game discs, by invalidating the kernel's instruction cache via `icbi`.
 
 **Current state:** `make` builds a user-mode PPU program that signs to `kernel_patch.self` (for PS3LOAD / RPCS3 testing). The boot-time kernel `.sprx` plugin described below is the intended end goal and is **not built yet** — `src/kernel_patch.c` is a POC skeleton, not a working kernel module, and no build step produces a `.sprx`.
 

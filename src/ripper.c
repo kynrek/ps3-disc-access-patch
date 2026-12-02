@@ -1,3 +1,10 @@
+#include "privilege_escalation.h"
+
+void trigger_privilege_probe(void) {
+    probe_results_t results;
+    // Using a dummy ID for now; in real hardware this comes from disc_reader
+    probe_syscall_flags(0, &results);
+}
 #include "ripper.h"
 #include "logger.h"
 #include "streamer.h"

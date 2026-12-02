@@ -1,21 +1,31 @@
 #include "privilege_escalation.h"
 #include "logger.h"
-
-#ifndef OSAL_POSIX
-
 #include "lv2_storage.h"
 #include <fcntl.h>
 
-/* On PS3, O_DIRECT is not always in fcntl.h depending on the SDK version, 
- * though it usually is. We'll ensure it's defined. */
+#ifdef OSAL_POSIX
+
+/* Host build: no lv2 syscalls. Unit tests only see the stub result. */
+void probe_syscall_flags(int drive_id, probe_results_t *results) {
+    (void)drive_id;
+    results->successful_flags_count = 0;
+    results->last_error = 0;
+}
+
+void probe_current_privilege(void) {
+    log_info("[HOST] Skipping privilege probe");
+}
+
+#else
+
+#include <ppu-lv2.h>
+
 #ifndef O_DIRECT
 #define O_DIRECT 0x4000
 #endif
 
-#include <ppu-lv2.h>
-
 /* PSL1GHT provides lv2syscallN() as statement macros that leave the result
- * in p1; wrap them in inline functions the way the SDK's own sys headers do. */
+ * in p1; wrap them in inline functions the way the SDK's sys headers do. */
 LV2_SYSCALL probe_lv2_open(int drive_id, int flags)
 {
     lv2syscall2(600, (u64)drive_id, (u64)flags);
@@ -37,12 +47,11 @@ void probe_syscall_flags(int drive_id, probe_results_t *results) {
     int num_tests = sizeof(test_flags) / sizeof(test_flags[0]);
 
     for (int i = 0; i < num_tests; i++) {
-        // lv2 syscall 600 (open) is a PS3-specific primitive.
         int fd = probe_lv2_open(drive_id, test_flags[i]);
         if (fd >= 0) {
             log_info("Flag [0x%08X] SUCCESS (fd: %d)", test_flags[i], fd);
             results->successful_flags_count++;
-            probe_lv2_close(fd); // syscall 601 (close)
+            probe_lv2_close(fd); // close
         } else {
             log_error("Flag [0x%08X] FAILED with rc: 0x%08X", test_flags[i], (uint32_t)fd);
             results->last_error = (uint32_t)fd;
@@ -57,17 +66,4 @@ void probe_current_privilege(void) {
     log_info("Current privilege level: USER (Standard CFW process)");
 }
 
-#else
-
-/* Host-side stubs for testing */
-
-void probe_syscall_flags(int drive_id, probe_results_t *results) {
-    (void)drive_id; (void)results;
-    log_info("[HOST] Skipping syscall flag probe");
-}
-
-void probe_current_privilege(void) {
-    log_info("[HOST] Skipping privilege probe");
-}
-
-#endif
+#endif /* OSAL_POSIX */
