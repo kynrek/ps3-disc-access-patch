@@ -108,9 +108,6 @@ PS3LOAD must be installed on the console (`APPID` `PS3LOAD01`). webMAN FTP/HTTP 
 
 ```bash
 make self
-make run
-# or:
-bash scripts/run_on_ps3.sh
 bash scripts/run_on_ps3.sh ./kernel_patch.self 192.168.1.239
 ```
 
