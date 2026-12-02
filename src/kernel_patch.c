@@ -6,15 +6,20 @@
 #include <sys/time.h>
 #include "kernel_patch.h"
 
-/* Note: In a real implementation, these would be provided by the PSL1GHT environment. 
+/* Note: In a real implementation, these would be provided by the PSL1GHT environment.
    For this POC, we use dummy definitions to demonstrate the architecture. */
 
 // Signature to look for in kernel memory: 0x80010505 (as part of the return sequence)
+#ifndef OSAL_POSIX
 static const uint32_t ERROR_PATTERN[] = {0x80010505};
+#endif
 
 void kernel_patch_init(void) {
     // Implementation would involve finding the base address of the storage module
     // and scanning for the pattern.
+#ifndef OSAL_POSIX
+    (void)ERROR_PATTERN;
+#endif
 }
 
 void kernel_patch_apply(uintptr_t target_addr) {
