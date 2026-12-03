@@ -15,6 +15,9 @@
 - **Cache:** webMAN can't flush the CPU instruction cache. Applying at boot, before the disc-auth path runs, avoids the stale-line problem. If the first disc test doesn't change anything, the patch may be cached, and a boot-time apply plus reboot is the next thing to try.
 - **Other effects:** a successful auth with no valid data might leave other reads failing. Watch for disc-read errors after the change.
 
+## Reproduce the patch
+See [REPRODUCE.md](REPRODUCE.md). It rebuilds the patched LV2 from your own Evilnat 4.93 PUP and checks the result against the expected hash.
+
 ## Deploy (tested 2026-12-03 on 192.168.1.143)
 1. **Check the console first** (read-only):
    ```bash
@@ -54,5 +57,7 @@ Verified on 192.168.1.143 (Firmware 4.93 CEX Cobra 8.5, webMAN 1.47.50e): the fi
 - `fix-4.93.bat`: the boot file (webMAN script).
 - `lv2_auth_apply.sh`: check, apply and revert over HTTP, with byte checks before and after each write.
 - `lv2_auth_4.93.patch.txt`: the patch spec (offset, original and patched bytes, webMAN commands).
+- `make_patch.py`: makes the patched LV2 ELF from your decrypted copy (checks the original bytes first).
+- `REPRODUCE.md`: the exact steps to rebuild the patch from the Evilnat 4.93 PUP, with the expected hashes.
 
 The patched LV2 kernel image is not included: it's a modified copy of Sony's kernel, and this repo doesn't ship Sony firmware code. The patch is the 8 bytes above, applied to the console's own LV2 at boot.
