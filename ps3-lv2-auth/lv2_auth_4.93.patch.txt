@@ -1,0 +1,6 @@
+# LV2 disc-auth patch, firmware 4.93 CEX (Evilnat Cobra 8.5). RAM only, applied through webMAN.
+# Format: target  offset-from-LV2-base  original-bytes  patched-bytes
+LV2  2268D0  409EFF6C4BFFFF74  4BFFFF784BFFFF74
+# Meaning: 409EFF6C = bne cr7,0x22683c   4BFFFF78 = b 0x226848   4BFFFF74 = b 0x226848 (unchanged)
+# Write:   /setmem.ps3mapi?proc=2&oper=0&addr=2268D0&val=4BFFFF784BFFFF74
+# Revert:  /setmem.ps3mapi?proc=2&oper=0&addr=2268D0&val=409EFF6C4BFFFF74
