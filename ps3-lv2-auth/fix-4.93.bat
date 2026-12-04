@@ -26,5 +26,9 @@ abort if not Firmware 4.93
 # Safety switch: hold L1 to skip this boot.
 abort if L1
 
-# FIX: LV2 disc auth, skip a failed auth result (one command, 8 bytes)
+# FIX 1: LV2 disc auth, skip a failed auth result (one command, 8 bytes)
 /setmem.ps3mapi?proc=2&oper=0&addr=2268D0&val=4BFFFF784BFFFF74
+
+# FIX 2: LV2 at 2C1C48, beq cr7 -> li r3,1 ; blr (return 1 from the enclosing function, 8 bytes)
+# Untested: the enclosing function is not identified yet.
+/setmem.ps3mapi?proc=2&oper=0&addr=2C1C48&val=386000014E800020

@@ -23,7 +23,7 @@ See [REPRODUCE.md](REPRODUCE.md). It rebuilds the patched LV2 from your own Evil
    ```bash
    ./lv2_auth_apply.sh <ps3-ip> check
    ```
-   Expect `original (unpatched)` and bytes `409EFF6C4BFFFF74`. Anything else: stop.
+   Expect `+0x2268D0: orig` and `+0x2C1C48: orig` with bytes `409EFF6C4BFFFF74` and `419EFFE8E9230020`. Anything else: stop.
 2. **Create the boot folder and upload the boot file** over FTP (webMAN, port 21):
    - `fix-4.93.bat` → `/dev_hdd0/lv2-auth/fix-4.93.bat`
    ```bash
@@ -40,7 +40,8 @@ See [REPRODUCE.md](REPRODUCE.md). It rebuilds the patched LV2 from your own Evil
    ```bash
    ./lv2_auth_apply.sh <ps3-ip> check
    ```
-   Expect `patched` and bytes `4BFFFF784BFFFF74`. The byte pattern is in `lv2_auth_4.93.patch.txt`.
+   Expect `+0x2268D0: patched` and `+0x2C1C48: patched` with bytes `4BFFFF784BFFFF74` and `386000014E800020`. The byte patterns are in `lv2_auth_4.93.patch.txt`.
+   `apply` writes both patches, after checking that each site has its original bytes.
 
 Verified on 192.168.1.143 (Firmware 4.93 CEX Cobra 8.5, webMAN 1.47.50e): the file uploaded and matched its MD5, the bytes changed after the reboot, and `check` reported `patched`. Whether that fixes the disc error is still under test.
 
