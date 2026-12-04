@@ -41,7 +41,11 @@ sha256sum lv2_patched.elf
 ```
 
 ## Expected result
-- Step 5 prints: `original bytes: 409EFF6C4BFFFF74` and `patched bytes: 4BFFFF784BFFFF74`, and `bytes changed in file: 3`.
+- Step 5 prints two blocks, one per patch in `PATCHES`:
+  - `disc-auth skip`: original `409EFF6C4BFFFF74`, patched `4BFFFF784BFFFF74`.
+  - `beq -> li r3,1 ; blr`: original `419EFFE8E9230020`, patched `386000014E800020`.
+  - `bytes changed in file: 9` (3 + 6).
+- The sha256 below was made before patch 2 was added, so it no longer matches the output. Regenerate it from your own build and check the printed byte strings instead.
 - `sha256(lv2_patched.elf)` = `a0e385e2364268bb06371132a502a10d276c4fe809ee73fc931832ab81424152`.
   This is the file built on 2026-12-03 from the Evilnat 4.93 PUP above. A different hash means a different
   input, so check the PUP MD5 and the steps before deploying.
@@ -51,8 +55,10 @@ sha256sum lv2_patched.elf
 | Offset (LV2 VA) | Original | Patched | Meaning |
 |---|---|---|---|
 | `0x80000000002268D0` (webMAN `addr=2268D0`) | `409EFF6C 4BFFFF74` | `4BFFFF78 4BFFFF74` | `bne cr7,0x22683c` → `b 0x226848` (second word unchanged) |
+| `0x80000000002C1C48` (webMAN `addr=2C1C48`) | `419EFFE8 E9230020` | `38600001 4E800020` | `beq cr7,…` → `li r3,1` ; `blr` (returns 1 from the enclosing function; it also overwrites the `ld r9,32(r3)` that followed) |
 
-Only the first word changes: a non-zero status from the auth request now goes to the success return (`r0 = 0`).
+Patch 1 changes only its first word: a non-zero status from the auth request now goes to the success return (`r0 = 0`).
+Patch 2 is a separate, untested change at a different place. Its enclosing function is not identified yet, so its effect is unknown.
 
 ## Notes
 - The patched LV2 file is a build artifact. Don't redistribute it. What's in the repo is the byte spec

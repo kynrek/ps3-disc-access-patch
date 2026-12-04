@@ -4,3 +4,12 @@ LV2  2268D0  409EFF6C4BFFFF74  4BFFFF784BFFFF74
 # Meaning: 409EFF6C = bne cr7,0x22683c   4BFFFF78 = b 0x226848   4BFFFF74 = b 0x226848 (unchanged)
 # Write:   /setmem.ps3mapi?proc=2&oper=0&addr=2268D0&val=4BFFFF784BFFFF74
 # Revert:  /setmem.ps3mapi?proc=2&oper=0&addr=2268D0&val=409EFF6C4BFFFF74
+
+# Patch 2: beq cr7 -> li r3,1 ; blr  (return 1 immediately from the function that contains it)
+# Original 8 bytes: 419EFFE8 E9230020  (beq cr7,... ; ld r9,32(r3))
+# Patched  8 bytes: 38600001 4E800020  (li r3,1 ; blr)
+# Offset is the LV2 virtual address minus 0x8000000000000000, the same convention as patch 1.
+# Not applied on any console yet. lv2_auth_apply.sh and fix-4.93.bat only handle patch 1.
+LV2  2C1C48  419EFFE8E9230020  386000014E800020
+# Write:   /setmem.ps3mapi?proc=2&oper=0&addr=2C1C48&val=386000014E800020
+# Revert:  /setmem.ps3mapi?proc=2&oper=0&addr=2C1C48&val=419EFFE8E9230020
